@@ -1,0 +1,21 @@
+# Golden Queries — agent evaluation suite (requirement: 5-10 questions + expected SQL)
+#
+# TODO(Amar): author the `question` entries — these are YOUR business questions
+# (what would an Olist executive actually ask?). Mix difficulties:
+#   - 2-3 easy (single table / simple aggregate)
+#   - 3-4 medium (fact-dim joins, time grouping)
+#   - 2-3 hard (multi-join, window functions, cohort-style)
+# expected_sql / expected_result get filled in during Phase 3 (see docs/playbook.md).
+
+queries:
+  - id: gq01
+    question: "What was total revenue per month in 2018?"   # example — replace or keep
+    expected_sql: null
+    expected_result: null
+
+  - id: gq02
+    question: "Which 5 product categories have the highest average review score, considering only categories with at least 100 delivered orders?"   # example — replace or keep
+    expected_sql: null
+    expected_result: null
+
+  # - id: gq03 ... add yours here
