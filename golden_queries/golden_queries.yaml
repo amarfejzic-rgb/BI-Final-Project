@@ -1,21 +1,61 @@
 # Golden Queries — agent evaluation suite (requirement: 5-10 questions + expected SQL)
 #
-# TODO(Amar): author the `question` entries — these are YOUR business questions
-# (what would an Olist executive actually ask?). Mix difficulties:
-#   - 2-3 easy (single table / simple aggregate)
-#   - 3-4 medium (fact-dim joins, time grouping)
-#   - 2-3 hard (multi-join, window functions, cohort-style)
-# expected_sql / expected_result get filled in during Phase 3 (see docs/playbook.md).
+# These are DRAFT business questions (what an Olist executive would actually ask),
+# mixed across difficulty. Review them and swap in anything you'd rather ask — you
+# present these, so they should feel like yours.
+# expected_sql / expected_result stay null until Phase 3, where Gemini generates the
+# SQL, runs it, and fills them in (see docs/playbook.md), then evaluate.py checks them.
 
 queries:
+  # --- easy: single table / simple aggregate ---
   - id: gq01
-    question: "What was total revenue per month in 2018?"   # example — replace or keep
+    question: "What was total revenue per month in 2018?"
     expected_sql: null
     expected_result: null
 
   - id: gq02
-    question: "Which 5 product categories have the highest average review score, considering only categories with at least 100 delivered orders?"   # example — replace or keep
+    question: "How many orders were delivered in total?"
     expected_sql: null
     expected_result: null
 
-  # - id: gq03 ... add yours here
+  - id: gq03
+    question: "What are the top 10 product categories by number of items sold?"
+    expected_sql: null
+    expected_result: null
+
+  # --- medium: fact-dim joins, time grouping ---
+  - id: gq04
+    question: "What is the average order value by customer state, for the top 10 states by revenue?"
+    expected_sql: null
+    expected_result: null
+
+  - id: gq05
+    question: "What was the monthly on-time delivery percentage in 2018?"
+    expected_sql: null
+    expected_result: null
+
+  - id: gq06
+    question: "Which 5 product categories have the highest average review score, considering only categories with at least 100 delivered orders?"
+    expected_sql: null
+    expected_result: null
+
+  - id: gq07
+    question: "What is the average number of days from purchase to delivery, by month?"
+    expected_sql: null
+    expected_result: null
+
+  # --- hard: multi-join, window functions, cohort-style ---
+  - id: gq08
+    question: "What is the overall repeat-customer rate, and which 5 states have the highest repeat-customer rate?"
+    expected_sql: null
+    expected_result: null
+
+  - id: gq09
+    question: "For each product category, show its total revenue, its rank by revenue, and its average review score."
+    expected_sql: null
+    expected_result: null
+
+  - id: gq10
+    question: "Which days had abnormal order volume, defined as more than 2 standard deviations above the daily mean?"
+    expected_sql: null
+    expected_result: null

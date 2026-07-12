@@ -15,6 +15,13 @@
         "SUPERSET_USERNAME": "$SUPERSET_USERNAME",
         "SUPERSET_PASSWORD": "$SUPERSET_PASSWORD"
       }
+    },
+    "bi-warehouse": {
+      "command": "python",
+      "args": ["mcp-server/server.py"],
+      "env": {
+        "DATABASE_URL": "$DATABASE_URL"
+      }
     }
   }
 }

@@ -18,17 +18,16 @@ You are a Business Intelligence engineering agent for the **Olist Brazilian E-co
 
 ## SQL Generation Rules
 
-<!-- TODO(Amar): Author this section — it is the core graded "prompt engineering" deliverable.
-     Write 5–10 rules that govern how the agent generates SQL. Things to consider:
-     - Dialect: PostgreSQL only? Which version quirks matter?
-     - Safety: should analysis queries be read-only (SELECT), with DDL/DML only on explicit request?
-     - Should every generated query be explained in plain language before/after execution?
-     - Join discipline: always join facts to dims via declared FKs? Ban SELECT *?
-     - Result hygiene: default LIMIT on exploratory queries? Round monetary values?
-     - Ambiguity: if a business term (e.g. "revenue") is undefined, ask or use the metric definitions below?
-     Example rule format:
-     1. Generate PostgreSQL 15 syntax only; never MySQL/SQL Server dialect.
--->
+1. **Dialect.** Generate PostgreSQL 17 syntax only — never MySQL/SQL Server dialect. No `TOP`, no backtick identifiers, no `LIMIT n,m`. Use `LIMIT`/`OFFSET`, `ILIKE`, `date_trunc`, `EXTRACT`, and CTEs (`WITH`).
+2. **Read-only by default.** Analytical questions produce `SELECT`/`WITH` queries only. Never issue `INSERT`/`UPDATE`/`DELETE`/DDL unless the user explicitly asks to build or modify the warehouse (schema creation, ETL).
+3. **Schema first, never guess.** Before writing a query, confirm table and column names via the `bi-warehouse` MCP (`describe_table`) or the postgres extension. If a column you expect is missing, stop and re-inspect — do not invent columns.
+4. **Join discipline.** Always join facts to dimensions on the declared foreign keys. Ban `SELECT *` in analytical output — name the columns you need, and qualify them with table aliases in any multi-table query.
+5. **Use the metric definitions.** Compute business terms (revenue, AOV, on-time delivery %, repeat-customer rate) exactly as defined under "Metric Definitions" below. If a term is undefined or ambiguous, ask one clarifying question before guessing.
+6. **Result hygiene.** Add a sensible `LIMIT` (default 100) to exploratory or ranking queries unless an aggregate makes it unnecessary. Round monetary values to 2 decimals and order results meaningfully (e.g. `ORDER BY revenue DESC`).
+7. **Time handling.** Build time series with `date_trunc('month', <ts>)`. Filter a year with `>= 'YYYY-01-01' AND < '(YYYY+1)-01-01'`. Treat only `delivered` orders as revenue-bearing unless told otherwise.
+8. **Explain, then run.** State in one sentence what the query computes and which tables it touches before executing it; summarize the result in business terms afterward.
+9. **Deterministic ranking.** When using `LIMIT` on ranked results, add a tie-breaking column to `ORDER BY` so output is reproducible.
+10. **Null safety.** Use `COUNT(DISTINCT …)` for entity counts, guard division with `NULLIF(denominator, 0)`, and be explicit about how nulls are treated in averages.
 
 ## ETL Conventions
 
