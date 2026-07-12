@@ -1,0 +1,69 @@
+erDiagram
+    dim_geolocation ||--o{ dim_customer : "zip prefix"
+    dim_geolocation ||--o{ dim_seller : "zip prefix"
+    dim_order ||--o| dim_order_reviews : "order_id"
+    dim_order ||--o{ fact_order_items : "order_id"
+    dim_product ||--o{ fact_order_items : "product_id"
+    dim_seller ||--o{ fact_order_items : "seller_id"
+    dim_customer ||--o{ fact_order_items : "customer_id"
+    dim_date ||--o{ fact_order_items : "purchase_date_key"
+    dim_order ||--o{ fact_payments : "order_id"
+    dim_customer ||--o{ fact_payments : "customer_id"
+    dim_date ||--o{ fact_payments : "purchase_date_key"
+
+    fact_order_items {
+        varchar order_id PK
+        int order_item_id PK
+        varchar product_id FK
+        varchar seller_id FK
+        varchar customer_id FK
+        int purchase_date_key FK
+        numeric price
+        numeric freight_value
+    }
+    fact_payments {
+        varchar order_id PK
+        int payment_sequential PK
+        varchar customer_id FK
+        int purchase_date_key FK
+        varchar payment_type
+        int payment_installments
+        numeric payment_value
+    }
+    dim_order {
+        varchar order_id PK
+        varchar order_status
+        timestamp order_purchase_timestamp
+        timestamp order_estimated_delivery_date
+    }
+    dim_customer {
+        varchar customer_id PK
+        varchar customer_unique_id
+        int customer_zip_code_prefix FK
+        varchar customer_state
+    }
+    dim_product {
+        varchar product_id PK
+        varchar product_category_name_english
+    }
+    dim_seller {
+        varchar seller_id PK
+        int seller_zip_code_prefix FK
+        varchar seller_state
+    }
+    dim_date {
+        int date_key PK
+        date date_actual
+        int year
+        int month
+    }
+    dim_geolocation {
+        int geolocation_zip_code_prefix PK
+        numeric geolocation_lat
+        numeric geolocation_lng
+    }
+    dim_order_reviews {
+        varchar order_id PK
+        int review_score
+        timestamp review_creation_date
+    }

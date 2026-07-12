@@ -1,0 +1,8 @@
+flowchart LR
+    U[User: plain-English question] --> A[Antigravity CLI agent]
+    A -- reads --> G[AGENTS.md system prompt]
+    A -- tool call --> M[bi-warehouse MCP server]
+    M -- READ ONLY SQL --> DB[(Supabase star schema)]
+    DB -- rows --> M --> A --> U
+    A -- write DDL/ETL --> P[Postgres MCP toolbox] --> DB
+    A -. creates charts .-> S[Apache Superset] --> DB
