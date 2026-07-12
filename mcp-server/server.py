@@ -49,7 +49,7 @@ Star schema (Olist e-commerce data warehouse on Supabase PostgreSQL):
     fact_payments     — grain: one row per order payment (type, installments, value)
   Dimensions:
     dim_customer, dim_seller, dim_product, dim_date,
-    dim_geolocation, dim_order_status, dim_order_reviews
+    dim_geolocation, dim_order, dim_order_reviews
 Always confirm live column names with describe_table before writing SQL."""
 
 _METRIC_DEFINITIONS = """\

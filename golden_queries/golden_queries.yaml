@@ -1,61 +1,432 @@
-# Golden Queries — agent evaluation suite (requirement: 5-10 questions + expected SQL)
-#
-# These are DRAFT business questions (what an Olist executive would actually ask),
-# mixed across difficulty. Review them and swap in anything you'd rather ask — you
-# present these, so they should feel like yours.
-# expected_sql / expected_result stay null until Phase 3, where Gemini generates the
-# SQL, runs it, and fills them in (see docs/playbook.md), then evaluate.py checks them.
+# Golden Queries — 6 questions with agent-verified SQL + recorded expected results.
+# SQL generated during Phase 3 and validated by golden_queries/evaluate.py (order-insensitive).
+# Note: overall repeat-customer rate across all customers = 3.12%.
 
 queries:
-  # --- easy: single table / simple aggregate ---
-  - id: gq01
-    question: "What was total revenue per month in 2018?"
-    expected_sql: null
-    expected_result: null
+- id: gq01
+  question: What was total revenue (price + freight) per month in 2018, for delivered orders?
+  expected_sql: 'SELECT d.month, d.month_name, ROUND(SUM(f.price + f.freight_value), 2) AS revenue
 
-  - id: gq02
-    question: "How many orders were delivered in total?"
-    expected_sql: null
-    expected_result: null
+    FROM fact_order_items f
 
-  - id: gq03
-    question: "What are the top 10 product categories by number of items sold?"
-    expected_sql: null
-    expected_result: null
+    JOIN dim_date d ON f.purchase_date_key = d.date_key
 
-  # --- medium: fact-dim joins, time grouping ---
-  - id: gq04
-    question: "What is the average order value by customer state, for the top 10 states by revenue?"
-    expected_sql: null
-    expected_result: null
+    JOIN dim_order o ON f.order_id = o.order_id
 
-  - id: gq05
-    question: "What was the monthly on-time delivery percentage in 2018?"
-    expected_sql: null
-    expected_result: null
+    WHERE d.year = 2018 AND o.order_status = ''delivered''
 
-  - id: gq06
-    question: "Which 5 product categories have the highest average review score, considering only categories with at least 100 delivered orders?"
-    expected_sql: null
-    expected_result: null
+    GROUP BY d.month, d.month_name
 
-  - id: gq07
-    question: "What is the average number of days from purchase to delivery, by month?"
-    expected_sql: null
-    expected_result: null
+    ORDER BY d.month;'
+  expected_result:
+  - month: '1'
+    month_name: January
+    revenue: '1077887.46'
+  - month: '2'
+    month_name: February
+    revenue: '966168.41'
+  - month: '3'
+    month_name: March
+    revenue: '1120598.24'
+  - month: '4'
+    month_name: April
+    revenue: '1132878.93'
+  - month: '5'
+    month_name: May
+    revenue: '1128774.52'
+  - month: '6'
+    month_name: June
+    revenue: '1011978.29'
+  - month: '7'
+    month_name: July
+    revenue: '1027807.28'
+  - month: '8'
+    month_name: August
+    revenue: '985491.64'
+- id: gq02
+  question: What are the top 10 product categories by number of items sold?
+  expected_sql: 'SELECT p.product_category_name_english AS category, COUNT(*) AS items_sold
 
-  # --- hard: multi-join, window functions, cohort-style ---
-  - id: gq08
-    question: "What is the overall repeat-customer rate, and which 5 states have the highest repeat-customer rate?"
-    expected_sql: null
-    expected_result: null
+    FROM fact_order_items f
 
-  - id: gq09
-    question: "For each product category, show its total revenue, its rank by revenue, and its average review score."
-    expected_sql: null
-    expected_result: null
+    JOIN dim_product p ON f.product_id = p.product_id
 
-  - id: gq10
-    question: "Which days had abnormal order volume, defined as more than 2 standard deviations above the daily mean?"
-    expected_sql: null
-    expected_result: null
+    WHERE p.product_category_name_english IS NOT NULL
+
+    GROUP BY p.product_category_name_english
+
+    ORDER BY items_sold DESC, category
+
+    LIMIT 10;'
+  expected_result:
+  - category: bed_bath_table
+    items_sold: '11115'
+  - category: health_beauty
+    items_sold: '9670'
+  - category: sports_leisure
+    items_sold: '8641'
+  - category: furniture_decor
+    items_sold: '8334'
+  - category: computers_accessories
+    items_sold: '7827'
+  - category: housewares
+    items_sold: '6964'
+  - category: watches_gifts
+    items_sold: '5991'
+  - category: telephony
+    items_sold: '4545'
+  - category: garden_tools
+    items_sold: '4347'
+  - category: auto
+    items_sold: '4235'
+- id: gq03
+  question: What was the monthly on-time delivery percentage in 2018 (delivered on or before the estimated delivery date)?
+  expected_sql: "SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp)::int AS month,\n       ROUND(100.0 * SUM(CASE WHEN o.order_delivered_customer_date <= o.order_estimated_delivery_date\n                              THEN 1 ELSE 0 END) / COUNT(*), 2) AS on_time_pct\nFROM dim_order o\nWHERE o.order_status = 'delivered'\n  AND o.order_delivered_customer_date IS NOT NULL\n  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018\nGROUP BY 1\nORDER BY 1;"
+  expected_result:
+  - month: '1'
+    on_time_pct: '93.44'
+  - month: '2'
+    on_time_pct: '84.01'
+  - month: '3'
+    on_time_pct: '78.64'
+  - month: '4'
+    on_time_pct: '94.69'
+  - month: '5'
+    on_time_pct: '91.76'
+  - month: '6'
+    on_time_pct: '98.64'
+  - month: '7'
+    on_time_pct: '95.52'
+  - month: '8'
+    on_time_pct: '89.61'
+- id: gq04
+  question: Which 5 product categories have the highest average review score, considering only categories with at least 100 delivered orders?
+  expected_sql: "SELECT p.product_category_name_english AS category,\n       ROUND(AVG(r.review_score), 3) AS avg_review_score,\n       COUNT(DISTINCT o.order_id) AS delivered_orders\nFROM fact_order_items f\nJOIN dim_product p ON f.product_id = p.product_id\nJOIN dim_order o ON f.order_id = o.order_id AND o.order_status = 'delivered'\nJOIN dim_order_reviews r ON o.order_id = r.order_id\nWHERE p.product_category_name_english IS NOT NULL\nGROUP BY p.product_category_name_english\nHAVING COUNT(DISTINCT o.order_id) >= 100\nORDER BY avg_review_score DESC, category\nLIMIT 5;"
+  expected_result:
+  - category: books_general_interest
+    avg_review_score: '4.512'
+    delivered_orders: '492'
+  - category: books_technical
+    avg_review_score: '4.389'
+    delivered_orders: '255'
+  - category: food_drink
+    avg_review_score: '4.364'
+    delivered_orders: '221'
+  - category: luggage_accessories
+    avg_review_score: '4.352'
+    delivered_orders: '1015'
+  - category: fashion_shoes
+    avg_review_score: '4.281'
+    delivered_orders: '231'
+- id: gq05
+  question: Which 5 states have the highest repeat-customer rate (customers, by customer_unique_id, with more than one order), among states with at least 100 customers?
+  expected_sql: "WITH cust AS (\n    SELECT customer_unique_id,\n           MIN(customer_state) AS state,\n           COUNT(*) AS orders  -- customer_id is 1:1 with an order in Olist\n    FROM dim_customer\n    GROUP BY customer_unique_id\n)\nSELECT state,\n       COUNT(*) AS customers,\n       SUM(CASE WHEN orders > 1 THEN 1 ELSE 0 END) AS repeat_customers,\n       ROUND(100.0 * SUM(CASE WHEN orders > 1 THEN 1 ELSE 0 END) / COUNT(*), 2) AS repeat_rate_pct\nFROM cust\nGROUP BY state\nHAVING COUNT(*) >= 100\nORDER BY repeat_rate_pct DESC, state\nLIMIT 5;"
+  expected_result:
+  - state: RO
+    customers: '239'
+    repeat_customers: '10'
+    repeat_rate_pct: '4.18'
+  - state: RJ
+    customers: '12380'
+    repeat_customers: '425'
+    repeat_rate_pct: '3.43'
+  - state: GO
+    customers: '1951'
+    repeat_customers: '65'
+    repeat_rate_pct: '3.33'
+  - state: MT
+    customers: '874'
+    repeat_customers: '29'
+    repeat_rate_pct: '3.32'
+  - state: AL
+    customers: '401'
+    repeat_customers: '13'
+    repeat_rate_pct: '3.24'
+- id: gq06
+  question: For each product category, show its total revenue (delivered), its rank by revenue, and its average review score.
+  expected_sql: "WITH cat AS (\n    SELECT p.product_category_name_english AS category,\n           ROUND(SUM(f.price + f.freight_value), 2) AS revenue,\n           ROUND(AVG(r.review_score), 3) AS avg_review_score\n    FROM fact_order_items f\n    JOIN dim_product p ON f.product_id = p.product_id\n    JOIN dim_order o ON f.order_id = o.order_id AND o.order_status = 'delivered'\n    LEFT JOIN dim_order_reviews r ON o.order_id = r.order_id\n    WHERE p.product_category_name_english IS NOT NULL\n    GROUP BY p.product_category_name_english\n)\nSELECT category, revenue,\n       RANK() OVER (ORDER BY revenue DESC) AS revenue_rank,\n       avg_review_score\nFROM cat\nORDER BY revenue_rank, category;"
+  expected_result:
+  - category: health_beauty
+    revenue: '1412089.53'
+    revenue_rank: '1'
+    avg_review_score: '4.190'
+  - category: watches_gifts
+    revenue: '1264333.12'
+    revenue_rank: '2'
+    avg_review_score: '4.072'
+  - category: bed_bath_table
+    revenue: '1225209.26'
+    revenue_rank: '3'
+    avg_review_score: '3.924'
+  - category: sports_leisure
+    revenue: '1118256.91'
+    revenue_rank: '4'
+    avg_review_score: '4.165'
+  - category: computers_accessories
+    revenue: '1032723.77'
+    revenue_rank: '5'
+    avg_review_score: '3.987'
+  - category: furniture_decor
+    revenue: '880329.92'
+    revenue_rank: '6'
+    avg_review_score: '3.953'
+  - category: housewares
+    revenue: '758392.25'
+    revenue_rank: '7'
+    avg_review_score: '4.106'
+  - category: cool_stuff
+    revenue: '691680.89'
+    revenue_rank: '8'
+    avg_review_score: '4.195'
+  - category: auto
+    revenue: '669454.75'
+    revenue_rank: '9'
+    avg_review_score: '4.115'
+  - category: garden_tools
+    revenue: '567145.68'
+    revenue_rank: '10'
+    avg_review_score: '4.084'
+  - category: toys
+    revenue: '547061.06'
+    revenue_rank: '11'
+    avg_review_score: '4.208'
+  - category: baby
+    revenue: '466727.65'
+    revenue_rank: '12'
+    avg_review_score: '4.078'
+  - category: perfumery
+    revenue: '443171.63'
+    revenue_rank: '13'
+    avg_review_score: '4.220'
+  - category: telephony
+    revenue: '379202.62'
+    revenue_rank: '14'
+    avg_review_score: '3.994'
+  - category: office_furniture
+    revenue: '335211.36'
+    revenue_rank: '15'
+    avg_review_score: '3.513'
+  - category: stationery
+    revenue: '269575.05'
+    revenue_rank: '16'
+    avg_review_score: '4.246'
+  - category: pet_shop
+    revenue: '250614.20'
+    revenue_rank: '17'
+    avg_review_score: '4.217'
+  - category: computers
+    revenue: '228349.76'
+    revenue_rank: '18'
+    avg_review_score: '4.219'
+  - category: musical_instruments
+    revenue: '202187.12'
+    revenue_rank: '19'
+    avg_review_score: '4.222'
+  - category: electronics
+    revenue: '200723.09'
+    revenue_rank: '20'
+    avg_review_score: '4.067'
+  - category: small_appliances
+    revenue: '198108.47'
+    revenue_rank: '21'
+    avg_review_score: '4.224'
+  - category: fashion_bags_accessories
+    revenue: '179888.29'
+    revenue_rank: '22'
+    avg_review_score: '4.193'
+  - category: luggage_accessories
+    revenue: '168778.12'
+    revenue_rank: '23'
+    avg_review_score: '4.352'
+  - category: consoles_games
+    revenue: '167097.73'
+    revenue_rank: '24'
+    avg_review_score: '4.139'
+  - category: construction_tools_construction
+    revenue: '162382.01'
+    revenue_rank: '25'
+    avg_review_score: '4.091'
+  - category: home_appliances_2
+    revenue: '118208.52'
+    revenue_rank: '26'
+    avg_review_score: '4.157'
+  - category: home_construction
+    revenue: '95022.37'
+    revenue_rank: '27'
+    avg_review_score: '3.958'
+  - category: home_appliances
+    revenue: '93301.78'
+    revenue_rank: '28'
+    avg_review_score: '4.218'
+  - category: furniture_living_room
+    revenue: '85045.07'
+    revenue_rank: '29'
+    avg_review_score: '3.935'
+  - category: agro_industry_and_commerce
+    revenue: '76203.30'
+    revenue_rank: '30'
+    avg_review_score: '4.087'
+  - category: home_confort
+    revenue: '66438.22'
+    revenue_rank: '31'
+    avg_review_score: '3.852'
+  - category: air_conditioning
+    revenue: '59854.55'
+    revenue_rank: '32'
+    avg_review_score: '4.053'
+  - category: fixed_telephony
+    revenue: '59816.54'
+    revenue_rank: '33'
+    avg_review_score: '3.758'
+  - category: kitchen_dining_laundry_garden_furniture
+    revenue: '57072.97'
+    revenue_rank: '34'
+    avg_review_score: '4.033'
+  - category: audio
+    revenue: '56255.32'
+    revenue_rank: '35'
+    avg_review_score: '3.838'
+  - category: books_general_interest
+    revenue: '54182.54'
+    revenue_rank: '36'
+    avg_review_score: '4.512'
+  - category: small_appliances_home_oven_and_coffee
+    revenue: '49245.90'
+    revenue_rank: '37'
+    avg_review_score: '4.438'
+  - category: construction_tools_lights
+    revenue: '47447.14'
+    revenue_rank: '38'
+    avg_review_score: '4.082'
+  - category: industry_commerce_and_business
+    revenue: '46079.34'
+    revenue_rank: '39'
+    avg_review_score: '4.126'
+  - category: construction_tools_safety
+    revenue: '42504.02'
+    revenue_rank: '40'
+    avg_review_score: '3.967'
+  - category: food
+    revenue: '35794.68'
+    revenue_rank: '41'
+    avg_review_score: '4.263'
+  - category: market_place
+    revenue: '33114.38'
+    revenue_rank: '42'
+    avg_review_score: '4.073'
+  - category: costruction_tools_garden
+    revenue: '30283.94'
+    revenue_rank: '43'
+    avg_review_score: '4.116'
+  - category: fashion_shoes
+    revenue: '27814.83'
+    revenue_rank: '44'
+    avg_review_score: '4.281'
+  - category: signaling_and_security
+    revenue: '27792.59'
+    revenue_rank: '45'
+    avg_review_score: '4.092'
+  - category: art
+    revenue: '27485.53'
+    revenue_rank: '46'
+    avg_review_score: '4.082'
+  - category: drinks
+    revenue: '26971.11'
+    revenue_rank: '47'
+    avg_review_score: '4.119'
+  - category: furniture_bedroom
+    revenue: '23379.22'
+    revenue_rank: '48'
+    avg_review_score: '4.252'
+  - category: books_technical
+    revenue: '22901.07'
+    revenue_rank: '49'
+    avg_review_score: '4.389'
+  - category: food_drink
+    revenue: '19337.77'
+    revenue_rank: '50'
+    avg_review_score: '4.364'
+  - category: costruction_tools_tools
+    revenue: '17934.17'
+    revenue_rank: '51'
+    avg_review_score: '4.444'
+  - category: fashion_male_clothing
+    revenue: '12514.95'
+    revenue_rank: '52'
+    avg_review_score: '3.758'
+  - category: christmas_supplies
+    revenue: '11928.75'
+    revenue_rank: '53'
+    avg_review_score: '4.070'
+  - category: fashion_underwear_beach
+    revenue: '11160.02'
+    revenue_rank: '54'
+    avg_review_score: '4.048'
+  - category: tablets_printing_image
+    revenue: '8754.61'
+    revenue_rank: '55'
+    avg_review_score: '4.123'
+  - category: cine_photo
+    revenue: '7902.18'
+    revenue_rank: '56'
+    avg_review_score: '4.286'
+  - category: music
+    revenue: '6724.86'
+    revenue_rank: '57'
+    avg_review_score: '4.211'
+  - category: furniture_mattress_and_upholstery
+    revenue: '5904.75'
+    revenue_rank: '58'
+    avg_review_score: '3.892'
+  - category: dvds_blu_ray
+    revenue: '5769.84'
+    revenue_rank: '59'
+    avg_review_score: '4.180'
+  - category: party_supplies
+    revenue: '5285.38'
+    revenue_rank: '60'
+    avg_review_score: '3.833'
+  - category: books_imported
+    revenue: '5150.94'
+    revenue_rank: '61'
+    avg_review_score: '4.509'
+  - category: fashio_female_clothing
+    revenue: '3218.44'
+    revenue_rank: '62'
+    avg_review_score: '3.933'
+  - category: fashion_sport
+    revenue: '2657.55'
+    revenue_rank: '63'
+    avg_review_score: '4.345'
+  - category: la_cuisine
+    revenue: '2388.54'
+    revenue_rank: '64'
+    avg_review_score: '4.000'
+  - category: arts_and_craftmanship
+    revenue: '2184.14'
+    revenue_rank: '65'
+    avg_review_score: '4.125'
+  - category: diapers_and_hygiene
+    revenue: '2046.19'
+    revenue_rank: '66'
+    avg_review_score: '3.378'
+  - category: flowers
+    revenue: '1598.91'
+    revenue_rank: '67'
+    avg_review_score: '4.419'
+  - category: home_comfort_2
+    revenue: '1170.58'
+    revenue_rank: '68'
+    avg_review_score: '3.630'
+  - category: cds_dvds_musicals
+    revenue: '954.99'
+    revenue_rank: '69'
+    avg_review_score: '4.643'
+  - category: fashion_childrens_clothes
+    revenue: '598.67'
+    revenue_rank: '70'
+    avg_review_score: '5.000'
+  - category: security_and_services
+    revenue: '324.51'
+    revenue_rank: '71'
+    avg_review_score: '2.500'
