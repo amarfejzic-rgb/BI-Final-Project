@@ -159,7 +159,7 @@ Apache Superset for dashboards · Git/GitHub for version control.
 
 ## 3. AI Agent Implementation (30%)
 
-**GitHub repository:** `<INSERT LINK AFTER PUSH>`
+**GitHub repository:** https://github.com/amarfejzic-rgb/BIFinalproject
 
 ### Agent architecture
 
