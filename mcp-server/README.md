@@ -32,7 +32,6 @@ pip install -r ../requirements.txt        # fastmcp, psycopg2-binary, python-dot
 python server.py                          # starts on stdio; Ctrl+C to stop
 ```
 
-Gemini CLI launches it automatically via the `bi-warehouse` entry in
-`../.gemini/settings.json`. After it exists, restart Gemini CLI and run `/mcp` — you
-should see `bi-warehouse` with its four tools. Then follow **Phase 3** in
-`../docs/playbook.md`.
+The agent launches it automatically via the `bi-warehouse` entry in the MCP config. After it
+is registered, restart the agent and run `/mcp` — you should see `bi-warehouse` with its four
+tools, ready to answer analytical queries.

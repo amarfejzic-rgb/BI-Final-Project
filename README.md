@@ -22,7 +22,7 @@ Brave Search MCP ──► product_search.txt ──► ETL 2 ──────
 | `mcp-server/` | Custom MCP server exposing the warehouse schema to the agent |
 | `golden_queries/` | Golden-query evaluation suite (questions + expected SQL) |
 | `superset/` | Superset Docker setup and connection notes |
-| `docs/` | Prompt playbook, insights, data-quality report, presentation material |
+| `docs/` | Insights, data-quality report, diagrams, submission & presentation |
 | `GEMINI.md` | System instructions governing the agent's SQL generation |
 | `.gemini/settings.json` | MCP server registrations (brave-search, superset-mcp, bi-warehouse) |
 
@@ -31,7 +31,7 @@ Brave Search MCP ──► product_search.txt ──► ETL 2 ──────
 1. `pip install -r requirements.txt`
 2. Copy `.env.example` → `.env`, fill in Supabase credentials and Brave API key
 3. Download the Olist dataset into `data/raw/`
-4. `npm install -g @google/gemini-cli`, then from the repo root run `gemini` and follow `docs/playbook.md` phase by phase
+4. Install the Antigravity CLI (`agy`) and run it from the repo root; the agent reads `AGENTS.md` and uses the MCP servers to build and query the warehouse
 
 ## Deliverable mapping
 

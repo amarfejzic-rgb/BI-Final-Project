@@ -17,6 +17,13 @@ node_modules/
 # OS / editor
 Thumbs.db
 .DS_Store
+~$*
+*.tmp
 
 # Gemini CLI local state
 .gemini/tmp/
+
+# Internal working docs (kept locally, not published)
+docs/demo_script.md
+docs/playbook.md
+docs/superset_charts.md

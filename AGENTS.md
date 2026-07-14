@@ -47,5 +47,4 @@ You are a Business Intelligence engineering agent for the **Olist Brazilian E-co
 ## General Behavior
 
 - Explain what you are about to do before running tools; summarize results after.
-- When a task matches a step in `docs/playbook.md`, follow that step's conventions.
 - Never commit secrets; `.env` is gitignored.

@@ -13,8 +13,8 @@ requirement. (Self-hosting via Docker is documented at the bottom as an optional
    ```
    (SSL is required by Supabase. Take the values from the repo `.env`: change `DATABASE_URL`'s
    `postgresql://` to `postgresql+psycopg2://` and append `?sslmode=require`.)
-3. Build the charts from `docs/superset_charts.md` (SQL Lab → paste query → Run → Create Chart),
-   then assemble them into the three dashboards and screenshot each for the submission.
+3. Create the datasets/charts (SQL Lab → run a query → Create Chart), assemble them into the
+   three dashboards, and screenshot each for the submission.
 
 ## Dashboards (deliverable: 3)
 
@@ -22,8 +22,6 @@ requirement. (Self-hosting via Docker is documented at the bottom as an optional
 2. **Operational Deep-Dive** — delivery time by state, on-time % trend, order-status mix, installments.
 3. **Trend / Anomaly Monitor** — review-score distribution, monthly avg review, top sellers, daily
    order volume (spikes = anomalies).
-
-Chart queries (all pre-validated against the warehouse) are in `docs/superset_charts.md`.
 
 ---
 
