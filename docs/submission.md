@@ -291,7 +291,7 @@ explore freely with no risk to the warehouse.
   change — the server, schema, and queries were untouched.
 
 **Video demo link:** `<INSERT VIDEO LINK>`
-**Presentation link:** `<INSERT PRESENTATION LINK>`
+**Presentation:** `docs/presentation.pptx` (in this repository)
 
 **Reflection on a major technical challenge.** Mid-project, Google **discontinued Gemini CLI**
 (the required agent tool; its free tier ended before our deadline). Because the whole system was
