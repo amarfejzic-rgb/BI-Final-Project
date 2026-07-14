@@ -51,7 +51,7 @@ gemini extensions install https://github.com/gemini-cli-extensions/postgres
 
 ## Phase 4 — Superset Charts (mirrors lecture 09.02)
 
-🔧 Start Superset (Docker) and log in at http://localhost:8088 (admin/admin). Connect Supabase as a database (SQLAlchemy URI in `superset/README.md`). The `superset-mcp` server is already in `.gemini/settings.json` — restart Gemini CLI.
+🔧 Use **Preset.io** (hosted Superset — no Docker). Create a workspace and connect Supabase as a database (SQLAlchemy URI in `superset/README.md`). Build the charts by hand from `docs/superset_charts.md` (each query is pre-validated) — no agent/MCP needed, which conserves the limited Antigravity (`agy`) quota for the demo.
 
 💬 **Register datasets**
 > Using superset-mcp, create datasets for fact_order_items, fact_payments and the dimension tables in the Supabase database connection.

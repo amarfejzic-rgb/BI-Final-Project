@@ -153,7 +153,7 @@ Post-load verification confirmed **zero orphaned foreign keys** across all 11 re
 
 Supabase (managed PostgreSQL 17, EU region) · Python 3.12 (pandas + psycopg2) for ETL ·
 Antigravity CLI (`agy`, the AI agent) · custom FastMCP server + the Postgres MCP toolbox ·
-Apache Superset for dashboards · Git/GitHub for version control.
+Apache Superset (hosted via Preset.io) for dashboards · Git/GitHub for version control.
 
 ---
 
@@ -233,7 +233,8 @@ The corrected query runs cleanly and is one of the 6 golden queries that pass `e
 
 ## 4. BI Dashboarding (Superset) (25%)
 
-**Connectivity.** Superset connects to Supabase via a SQLAlchemy URI:
+**Connectivity.** Apache Superset (hosted on **Preset.io**, so no local infrastructure) connects to
+Supabase via a SQLAlchemy URI:
 `postgresql+psycopg2://<user>:<password>@<host>:5432/postgres?sslmode=require` (SSL required by
 Supabase). The database is registered once, then datasets are created over the warehouse tables.
 
@@ -257,7 +258,17 @@ Supabase). The database is registered once, then datasets are created over the w
 3. **Trend / Anomaly Monitor** — review-score distribution, monthly avg review line, top-10 sellers
    by revenue with avg score (table), days with abnormal order volume (>2 std dev).
 
-`<INSERT DASHBOARD SCREENSHOTS>`
+**Dashboard 1 — Executive Overview**
+![Executive Overview](../dashboards_screenshots/executive_overview.png)
+*Total revenue (R\$15.4M), average order value (R\$159.83), monthly revenue trend, and revenue by top product category.*
+
+**Dashboard 2 — Operational Deep-Dive**
+![Operational Deep-Dive](../dashboards_screenshots/operational_deep_dive.png)
+*Average delivery days by state (SP ~9 days → RR ~30), on-time delivery % by month (~90%), order-status breakdown, and payment installments vs. average value.*
+
+**Dashboard 3 — Trend / Anomaly Monitor**
+![Trend / Anomaly Monitor](../dashboards_screenshots/trend_anomaly_monitor.png)
+*Review-score distribution, monthly average review score, top 10 sellers by revenue with their average review, and daily order volume — where the ~1,200-order spike flags the November 2017 Black Friday anomaly.*
 
 ---
 
@@ -274,7 +285,8 @@ explore freely with no risk to the warehouse.
 - **MCP for LLM access:** a standard protocol that exposes exactly the tools we choose, with a
   read-only guarantee baked into the server — secure, auditable LLM-to-database access instead of
   handing the model raw credentials.
-- **Superset:** open-source BI that connects directly to Supabase and needs no data copy.
+- **Superset (hosted via Preset.io):** open-source BI that connects directly to Supabase and needs
+  no data copy or local infrastructure.
 - **MCP portability** also let us migrate agents (Gemini CLI → Antigravity CLI) with only a config
   change — the server, schema, and queries were untouched.
 
