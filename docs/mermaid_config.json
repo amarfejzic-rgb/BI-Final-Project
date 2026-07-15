@@ -1,0 +1,11 @@
+{
+  "theme": "default",
+  "themeVariables": {
+    "fontSize": "20px",
+    "fontFamily": "Arial"
+  },
+  "er": {
+    "entityPadding": 24,
+    "useMaxWidth": false
+  }
+}
