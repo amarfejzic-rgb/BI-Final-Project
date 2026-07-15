@@ -1,7 +1,7 @@
 # Secrets
 .env
 
-# Data (Kaggle CSVs are large; keep repo lean — README documents how to get them)
+# Data (Kaggle CSVs are large; keep repo lean. README documents how to get them)
 data/raw/
 *.csv
 *.csv.zip
